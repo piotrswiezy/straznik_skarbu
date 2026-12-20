@@ -3,9 +3,9 @@ import os
 import logging
 import threading
 import time
-
 import cv2
 
+logger = logging.getLogger(__name__)
 
 def find_camera(camera_name) -> str:
     for sys_path in sorted(glob.glob('/sys/class/video4linux/video*')):
@@ -15,7 +15,7 @@ def find_camera(camera_name) -> str:
                 device_name = f.read().strip()
 
             dev_node = f"/dev/{os.path.basename(sys_path)}"
-            logging.info(f"Znaleziono: {dev_node} -> {device_name}")
+            logger.debug(f"Znaleziono kamerę: {dev_node} -> {device_name}")
 
             if camera_name.lower() in device_name.lower():
                 cap_test = cv2.VideoCapture(dev_node, cv2.CAP_V4L2)
@@ -23,6 +23,7 @@ def find_camera(camera_name) -> str:
                     ret, _ = cap_test.read()
                     cap_test.release()
                     if ret:
+                        logger.info(f"Wybrana kamera: {dev_node} -> {device_name}")
                         return dev_node
     raise Exception(f"Nie znaleziono kamery {camera_name}")
 
@@ -46,7 +47,7 @@ class Camera:
         real_height = self.camera_capture.get(cv2.CAP_PROP_FRAME_HEIGHT)
         real_fps = self.camera_capture.get(cv2.CAP_PROP_FPS)
 
-        logging.info(f"Otwieranie kamery: {self.camera_id} z ustawieniami: [szerokość:{real_width}, wysokość:{real_height}, fps: {real_fps}]")
+        logger.info(f"Otwieranie kamery: {self.camera_id} z ustawieniami: [szerokość:{real_width}, wysokość:{real_height}, fps: {real_fps}]")
 
         threading.Thread(target=self.reading_loop).start()
 
@@ -65,7 +66,7 @@ class Camera:
 
             if not ret:
                 if not self.closed:
-                    logging.error("Błąd odczytu klatki!")
+                    logger.error("Błąd odczytu klatki!")
                 break
 
             self.ready = True
@@ -75,6 +76,7 @@ class Camera:
     def close_camera(self):
         self.closed = True
         self.camera_capture.release()
+        logger.info("Wyłączono kamerę")
 
 
     def get_frame(self):

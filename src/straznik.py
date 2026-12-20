@@ -1,19 +1,31 @@
+import logging
+
 import cv2
 from src.camera.camera import Camera
 
 
 def __main__():
+    logging.basicConfig(level=logging.DEBUG)
+    WINDOW_NAME = "Camera view"
+
     camera = Camera("C270")
     camera.open_camera()
     try:
         while True:
             frame = camera.get_frame()
             # Wyświetlenie obrazu w oknie
-            cv2.imshow('Podglad z kamery', frame)
+            cv2.imshow(WINDOW_NAME, frame)
 
             # Czekaj 1 ms na naciśnięcie klawisza 'q', aby przerwać pętlę
             if cv2.waitKey(100) & 0xFF == ord('q'):
                 break
+
+            try:
+                if cv2.getWindowProperty(WINDOW_NAME, cv2.WND_PROP_VISIBLE) < 1:
+                    break
+            except cv2.error:
+                break
+
     finally:
         camera.close_camera()
         cv2.destroyAllWindows()
