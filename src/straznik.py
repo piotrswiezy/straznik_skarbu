@@ -1,7 +1,7 @@
 import logging
 
 import cv2
-from src.camera.camera import Camera
+from camera.camera import Camera
 
 
 def __main__():
@@ -17,13 +17,17 @@ def __main__():
             cv2.imshow(WINDOW_NAME, frame)
 
             # Czekaj 1 ms na naciśnięcie klawisza 'q', aby przerwać pętlę
-            if cv2.waitKey(100) & 0xFF == ord('q'):
-                break
+            key_pressed = cv2.waitKey(100) & 0xFF
+            if key_pressed == 27 or key_pressed == ord('q'):
+                break 
 
             try:
                 if cv2.getWindowProperty(WINDOW_NAME, cv2.WND_PROP_VISIBLE) < 1:
-                    break
+                    pass
+                    # print(f"window closed - {cv2.getWindowProperty(WINDOW_NAME, cv2.WND_PROP_VISIBLE)}")
+                    # break
             except cv2.error:
+                print("error")
                 break
 
     finally:

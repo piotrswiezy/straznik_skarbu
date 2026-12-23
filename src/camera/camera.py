@@ -39,6 +39,7 @@ class Camera:
 
     def open_camera(self, width=640, height=480, fps=30):
         self.camera_capture = cv2.VideoCapture(self.camera_id, cv2.CAP_V4L)
+        self.camera_capture.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*'MJPG'))
         self.camera_capture.set(cv2.CAP_PROP_FRAME_WIDTH, width)
         self.camera_capture.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
         self.camera_capture.set(cv2.CAP_PROP_FPS, fps)
