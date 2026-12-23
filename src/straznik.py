@@ -8,7 +8,7 @@ def __main__():
     logging.basicConfig(level=logging.DEBUG)
     WINDOW_NAME = "Camera view"
 
-    camera = Camera("C270")
+    camera = Camera("")
     camera.open_camera()
     try:
         while True:
