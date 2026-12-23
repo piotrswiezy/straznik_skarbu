@@ -1,6 +1,8 @@
 import logging
 
 import cv2
+
+from camera import detekcja, rysowanie
 from camera.camera import Camera
 
 
@@ -13,6 +15,9 @@ def __main__():
     try:
         while True:
             frame = camera.get_frame()
+
+            twarze = detekcja.wykryj_twarze(frame)
+            rysowanie.rysuj_prostokaty(frame, twarze)
             # Wyświetlenie obrazu w oknie
             cv2.imshow(WINDOW_NAME, frame)
 
